@@ -1,0 +1,75 @@
+<atlassian-plugin key="${atlassian.plugin.key}" name="${project.name}" plugins-version="2">
+    <plugin-info>
+        <description>${project.description}</description>
+        <version>${project.version}</version>
+        <vendor name="${project.organization.name}" url="${project.organization.url}"/>
+        <param name="configure.url">/plugins/servlet/img-opt/admin</param>
+    </plugin-info>
+
+    <!-- Admin entry in Confluence Administration -> Configuration -->
+    <web-item key="img-opt-admin-link" name="Image Optimizer Admin Link" section="system.admin/configuration" weight="90">
+        <label>Image Optimizer</label>
+        <link linkId="img-opt-admin-link">/plugins/servlet/img-opt/admin</link>
+        <condition class="com.atlassian.confluence.plugin.descriptor.web.conditions.SystemAdministratorCondition"/>
+    </web-item>
+
+    <!-- REST v2 Admin Configuration API -->
+    <rest key="img-opt-rest" path="/img-opt" version="1.0">
+        <description>REST v2 endpoints for Image Optimizer administration and status.</description>
+    </rest>
+
+    <!-- Secure On-Demand Image Preview Servlet -->
+    <servlet key="img-opt-preview-servlet" name="Image Optimizer Preview Servlet"
+             class="com.helixzz.confluence.imgopt.servlet.ImagePreviewServlet">
+        <description>Serves permission-checked, cached, adaptive WebP/JPEG/PNG previews.</description>
+        <url-pattern>/img-opt/preview</url-pattern>
+    </servlet>
+
+    <!-- System Admin Configuration Page Servlet -->
+    <servlet key="img-opt-admin-servlet" name="Image Optimizer Admin Servlet"
+             class="com.helixzz.confluence.imgopt.servlet.AdminConfigServlet">
+        <description>Administration page for Image Optimizer.</description>
+        <url-pattern>/img-opt/admin</url-pattern>
+    </servlet>
+
+    <!-- Upload Compression Filter (after auth, before Struts multipart consumption) -->
+    <servlet-filter key="img-opt-upload-filter" name="Image Upload Compression Filter"
+                    class="com.helixzz.confluence.imgopt.filter.UploadCompressionFilter"
+                    location="before-decoration" weight="100">
+        <description>Compresses uploaded images on the server while keeping original dimensions.</description>
+        <url-pattern>/plugins/drag-and-drop/upload.action</url-pattern>
+        <url-pattern>/pages/doattachfile.action</url-pattern>
+        <url-pattern>/pages/plugins/attachments/doattachfile.action</url-pattern>
+        <url-pattern>/rest/api/content/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </servlet-filter>
+
+    <!-- Page View HTML Rewrite Filter (lazy load + adaptive preview URLs) -->
+    <servlet-filter key="img-opt-page-rewrite-filter" name="Page Image Lazy Preview Filter"
+                    class="com.helixzz.confluence.imgopt.filter.PageImageRewriteFilter"
+                    location="before-decoration" weight="200">
+        <description>Rewrites embedded images on view pages to lazy-loaded adaptive previews.</description>
+        <url-pattern>/spaces/*</url-pattern>
+        <url-pattern>/display/*</url-pattern>
+        <url-pattern>/pages/viewpage.action</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>FORWARD</dispatcher>
+    </servlet-filter>
+
+    <!-- Frontend: View Page Lightbox & Load Original Controls -->
+    <web-resource key="img-opt-viewer-resources" name="Image Optimizer Viewer Resources">
+        <dependency>com.atlassian.auiplugin:ajs</dependency>
+        <resource type="download" name="img-opt-viewer.css" location="/css/img-opt-viewer.css"/>
+        <resource type="download" name="img-opt-viewer.js" location="/js/img-opt-viewer.js"/>
+        <context>viewcontent</context>
+    </web-resource>
+
+    <!-- Frontend: Upload Compression Toggle (Editor + Attachments Page) -->
+    <web-resource key="img-opt-upload-resources" name="Image Optimizer Upload Toggle Resources">
+        <dependency>com.atlassian.auiplugin:ajs</dependency>
+        <resource type="download" name="img-opt-upload.css" location="/css/img-opt-upload.css"/>
+        <resource type="download" name="img-opt-upload.js" location="/js/img-opt-upload.js"/>
+        <context>editor</context>
+        <context>page</context>
+    </web-resource>
+</atlassian-plugin>

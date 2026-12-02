@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 580" width="1080" height="580">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="blueHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0052cc"/>
+      <stop offset="100%" stop-color="#2684ff"/>
+    </linearGradient>
+    <linearGradient id="greenHeader" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#006644"/>
+      <stop offset="100%" stop-color="#00875a"/>
+    </linearGradient>
+    <linearGradient id="darkBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2684ff"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#00875a"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1080" height="580" rx="16" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="40" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Confluence Image Optimizer — Dual-Pipeline Architecture</text>
+  <text x="40" y="66" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#475569">Confluence Data Center 9.x (Platform 7) · Pure-Java Zero-Decode Security Gate + Sandboxed libvips Subprocess</text>
+
+  <!-- ==================== PIPELINE 1: UPLOAD COMPRESSION ==================== -->
+  <rect x="32" y="88" width="1016" height="172" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="32" y="88" width="1016" height="32" rx="12" fill="url(#blueHeader)"/>
+  <rect x="32" y="106" width="1016" height="14" fill="url(#blueHeader)"/>
+  <text x="48" y="109" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">PIPELINE 1 · Server-Side Upload Compression (Original Dimensions Preserved · Default ON Toggle)</text>
+
+  <!-- Step 1.1 -->
+  <rect x="52" y="138" width="175" height="102" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="139" y="160" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">Editor / Attachments</text>
+  <text x="139" y="180" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#334155">Paste · Drag &amp; Drop · REST</text>
+  <rect x="70" y="194" width="138" height="24" rx="12" fill="#dcfce7" stroke="#86efac"/>
+  <text x="139" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">[✓] Compress: ON</text>
+  <text x="139" y="232" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.5" fill="#64748b">Uncheck to keep raw file</text>
+
+  <line x1="227" y1="189" x2="262" y2="189" stroke="#2684ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 1.2 -->
+  <rect x="268" y="138" width="210" height="102" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="373" y="160" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">UploadCompressionFilter</text>
+  <text x="373" y="179" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#475569">before-decoration (after auth)</text>
+  <text x="373" y="198" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#475569">• Rejects unauthenticated</text>
+  <text x="373" y="215" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#475569">• Preserves atl_token &amp; fields</text>
+  <text x="373" y="232" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#475569">• Respects user ON/OFF toggle</text>
+
+  <line x1="478" y1="189" x2="513" y2="189" stroke="#2684ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 1.3 -->
+  <rect x="519" y="138" width="248" height="102" rx="8" fill="url(#darkBox)"/>
+  <text x="643" y="160" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8">Zero-Decode Gate + libvips</text>
+  <text x="643" y="179" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#e2e8f0">Magic bytes · &lt;= 40 MP · No APNG/SVG</text>
+  <text x="643" y="197" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Opaque PNG -&gt; JPEG | Alpha -&gt; PNG</text>
+  <text x="643" y="215" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#94a3b8">UUID dir · choom +500 · prlimit</text>
+  <text x="643" y="232" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#4ade80">VIPS_BLOCK_UNTRUSTED=1 · Strip EXIF</text>
+
+  <line x1="767" y1="189" x2="802" y2="189" stroke="#2684ff" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Step 1.4 -->
+  <rect x="808" y="138" width="218" height="102" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="917" y="160" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">Confluence Storage (v1)</text>
+  <text x="917" y="180" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Same pixel dimensions</text>
+  <text x="917" y="198" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Only swaps if saved &gt;= 5%</text>
+  <text x="917" y="216" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Scroll PDF/Word compatible</text>
+  <text x="917" y="233" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#15803d">• Fail-open on any error</text>
+
+  <!-- ==================== PIPELINE 2: LAZY PREVIEW & LIGHTBOX ==================== -->
+  <rect x="32" y="280" width="1016" height="200" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="32" y="280" width="1016" height="32" rx="12" fill="url(#greenHeader)"/>
+  <rect x="32" y="298" width="1016" height="14" fill="url(#greenHeader)"/>
+  <text x="48" y="301" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">PIPELINE 2 · Lazy Loading + Adaptive WebP Preview + 1080p Lightbox with Explicit "Load Original"</text>
+
+  <!-- Step 2.1 -->
+  <rect x="52" y="330" width="212" height="130" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="158" y="352" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">PageImageRewriteFilter</text>
+  <text x="158" y="371" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#475569">Jsoup HTML Rewrite (View Only)</text>
+  <text x="158" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Adds loading="lazy"</text>
+  <text x="158" y="408" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• 2x Retina bucket (320..1920)</text>
+  <text x="158" y="425" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Skips Editor &amp; PDF/Word</text>
+  <text x="158" y="444" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#006644">Zero DB modification</text>
+
+  <line x1="264" y1="395" x2="299" y2="395" stroke="#00875a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Step 2.2 -->
+  <rect x="305" y="330" width="235" height="130" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="422" y="352" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46">ImagePreviewServlet</text>
+  <text x="422" y="371" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#047857">/plugins/servlet/img-opt/preview</text>
+  <text x="422" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• PermissionManager VIEW check</text>
+  <text x="422" y="408" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Accept: WebP -&gt; JPEG fallback</text>
+  <text x="422" y="425" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Cache-Control: private, immutable</text>
+  <text x="422" y="444" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• ETag/304 · nosniff · CSP sandbox</text>
+
+  <line x1="540" y1="395" x2="575" y2="395" stroke="#00875a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Step 2.3 -->
+  <rect x="581" y="330" width="205" height="130" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="683" y="352" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Disk LRU Cache + vips</text>
+  <text x="683" y="371" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#78350f">localHome/image-optimizer</text>
+  <text x="683" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#451a03">• SHA-256 sharded (0700)</text>
+  <text x="683" y="408" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#451a03">• Atomic file writes</text>
+  <text x="683" y="425" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#451a03">• Single-flight lock</text>
+  <text x="683" y="444" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#451a03">• Bounded LRU disk quota</text>
+
+  <line x1="786" y1="395" x2="821" y2="395" stroke="#00875a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Step 2.4 -->
+  <rect x="827" y="330" width="199" height="130" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="926" y="352" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">Browser Experience</text>
+  <text x="926" y="372" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Inline: lazy low-res WebP</text>
+  <text x="926" y="390" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Click: 1080p Lightbox</text>
+  <text x="926" y="408" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#334155">• Hover: "Load Original"</text>
+  <rect x="850" y="422" width="152" height="24" rx="12" fill="#0052cc"/>
+  <text x="926" y="438" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">Load Original (On Click)</text>
+
+  <!-- ==================== BOTTOM SECURITY BAR ==================== -->
+  <rect x="32" y="500" width="1016" height="58" rx="10" fill="#0f172a"/>
+  <text x="54" y="525" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8">DEFENSE-IN-DEPTH BOUNDARIES</text>
+  <text x="54" y="545" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">No JVM Pixel Decoding · No WebP JNI · Semaphore Concurrency Cap · Process-Tree Timeout Kill · Same-Origin XSS Whitelist · Multi-Node SAL Settings</text>
+</svg>

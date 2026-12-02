@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1080" height="500" rx="16" fill="url(#bg2)" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="40" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Real-World Benchmark (Confluence Data Center 9.5.2 + libvips 8.15.1)</text>
+  <text x="40" y="66" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#475569">Measured on an image-heavy page with 100+ embedded 24.5 MP (5712×4284) photos &amp; clipboard PNG uploads</text>
+
+  <!-- KPI Cards Row -->
+  <!-- Card 1 -->
+  <rect x="40" y="88" width="318" height="114" rx="12" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="62" y="114" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">10-IMAGE PAGE TRANSFER</text>
+  <text x="62" y="156" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#00875a">-92.5%</text>
+  <text x="62" y="182" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">13.29 MB original -&gt; 1.00 MB WebP</text>
+
+  <!-- Card 2 -->
+  <rect x="381" y="88" width="318" height="114" rx="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="403" y="114" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">SINGLE 24.5 MP INLINE PREVIEW</text>
+  <text x="403" y="156" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#0052cc">-96.6%</text>
+  <text x="403" y="182" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">2.20 MB (5712×4284) -&gt; 75.7 KB (640w)</text>
+
+  <!-- Card 3 -->
+  <rect x="722" y="88" width="318" height="114" rx="12" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="744" y="114" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">BROWSER BITMAP RAM / IMAGE</text>
+  <text x="744" y="156" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#b45309">~98 -&gt; 2.8 MB</text>
+  <text x="744" y="182" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#334155">Plus native loading="lazy" off-screen</text>
+
+  <!-- Bar Chart Container -->
+  <rect x="40" y="222" width="1000" height="252" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <text x="64" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Before vs. After Size Comparison (Normalized to Original = 100%)</text>
+
+  <!-- Legend -->
+  <rect x="760" y="238" width="14" height="14" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="780" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#475569">Original (100%)</text>
+  <rect x="895" y="238" width="14" height="14" rx="3" fill="#00875a"/>
+  <text x="915" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#475569">Optimized</text>
+
+  <!-- Row 1: Inline 640px Preview -->
+  <text x="64" y="290" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">View: 640px WebP Preview (24.5 MP)</text>
+  <rect x="360" y="274" width="510" height="22" rx="5" fill="#e2e8f0"/>
+  <rect x="360" y="274" width="18" height="22" rx="5" fill="#00875a"/>
+  <text x="884" y="290" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#00875a">75.7 KB (-96.6%)</text>
+
+  <!-- Row 2: Inline 960px Preview -->
+  <text x="64" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">View: 960px WebP Preview (24.5 MP)</text>
+  <rect x="360" y="314" width="510" height="22" rx="5" fill="#e2e8f0"/>
+  <rect x="360" y="314" width="38" height="22" rx="5" fill="#00875a"/>
+  <text x="884" y="330" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#00875a">130.1 KB (-93.4%)</text>
+
+  <!-- Row 3: 1080p Lightbox Preview -->
+  <text x="64" y="370" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Lightbox: 1080p WebP (1920w)</text>
+  <rect x="360" y="354" width="510" height="22" rx="5" fill="#e2e8f0"/>
+  <rect x="360" y="354" width="143" height="22" rx="5" fill="#2684ff"/>
+  <text x="884" y="370" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#0052cc">631 KB (-72.0%)</text>
+
+  <!-- Row 4: Upload Paste PNG -> JPEG -->
+  <text x="64" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Upload: Paste PNG -&gt; JPEG (same res)</text>
+  <rect x="360" y="394" width="510" height="22" rx="5" fill="#e2e8f0"/>
+  <rect x="360" y="394" width="20" height="22" rx="5" fill="#00875a"/>
+  <text x="884" y="410" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#00875a">120.6 KB (-96.1%)</text>
+
+  <!-- Row 5: Upload Alpha PNG -> Optimized PNG -->
+  <text x="64" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Upload: Transparent RGBA PNG</text>
+  <rect x="360" y="434" width="510" height="22" rx="5" fill="#e2e8f0"/>
+  <rect x="360" y="434" width="10" height="22" rx="5" fill="#00875a"/>
+  <text x="884" y="450" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#00875a">2.7 KB (-98.7%)</text>
+</svg>
