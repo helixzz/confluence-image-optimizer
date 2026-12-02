@@ -1,13 +1,17 @@
 package com.helixzz.confluence.imgopt.config;
 
 import com.atlassian.confluence.pages.AttachmentManager;
+import com.atlassian.confluence.pages.PageManager;
 import com.atlassian.confluence.security.PermissionManager;
 import com.atlassian.confluence.setup.BootstrapManager;
+import com.atlassian.confluence.spaces.SpaceManager;
 import com.atlassian.plugins.osgi.javaconfig.OsgiServices;
 import com.atlassian.plugins.osgi.javaconfig.configs.beans.ModuleFactoryBean;
 import com.atlassian.sal.api.pluginsettings.PluginSettingsFactory;
 import com.atlassian.sal.api.transaction.TransactionTemplate;
 import com.atlassian.sal.api.user.UserManager;
+import com.helixzz.confluence.imgopt.bulk.BulkOptimizationService;
+import com.helixzz.confluence.imgopt.core.DiagramAttachmentDetector;
 import com.helixzz.confluence.imgopt.core.ImageHeaderInspector;
 import com.helixzz.confluence.imgopt.core.PreviewCacheService;
 import com.helixzz.confluence.imgopt.core.UploadCompressionService;
@@ -31,6 +35,16 @@ public class PluginSpringConfig {
     @Bean
     public AttachmentManager attachmentManager() {
         return OsgiServices.importOsgiService(AttachmentManager.class);
+    }
+
+    @Bean
+    public SpaceManager spaceManager() {
+        return OsgiServices.importOsgiService(SpaceManager.class);
+    }
+
+    @Bean
+    public PageManager pageManager() {
+        return OsgiServices.importOsgiService(PageManager.class);
     }
 
     @Bean
@@ -71,6 +85,11 @@ public class PluginSpringConfig {
     }
 
     @Bean
+    public DiagramAttachmentDetector diagramAttachmentDetector() {
+        return new DiagramAttachmentDetector();
+    }
+
+    @Bean
     public Path pluginDataDir(BootstrapManager bootstrapManager) {
         try {
             File localHome = bootstrapManager.getLocalHome();
@@ -100,9 +119,33 @@ public class PluginSpringConfig {
     @Bean
     public UploadCompressionService uploadCompressionService(
             ImageHeaderInspector inspector,
+            DiagramAttachmentDetector diagramDetector,
             VipsImageProcessor vipsProcessor,
             OptimizerSettingsService settingsService) {
-        return new UploadCompressionService(inspector, vipsProcessor, settingsService);
+        return new UploadCompressionService(inspector, diagramDetector, vipsProcessor, settingsService);
+    }
+
+    @Bean
+    public BulkOptimizationService bulkOptimizationService(
+            SpaceManager spaceManager,
+            PageManager pageManager,
+            AttachmentManager attachmentManager,
+            TransactionTemplate transactionTemplate,
+            OptimizerSettingsService settingsService,
+            ImageHeaderInspector inspector,
+            DiagramAttachmentDetector diagramDetector,
+            VipsImageProcessor vipsProcessor,
+            Path pluginDataDir) {
+        return new BulkOptimizationService(
+                spaceManager,
+                pageManager,
+                attachmentManager,
+                transactionTemplate,
+                settingsService,
+                inspector,
+                diagramDetector,
+                vipsProcessor,
+                pluginDataDir.resolve("backups"));
     }
 
     @Bean

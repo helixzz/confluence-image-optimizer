@@ -65,6 +65,13 @@ Image-heavy Confluence Data Center pages (e.g., 50–100+ embedded high-megapixe
   - Inline hover badge on each image + subtle top banner to **Load All Originals** on demand.
 - **Auto-localized UI**: Automatically adapts to English or Simplified Chinese based on user/browser locale, with full Confluence 9.x Light & Dark theme compatibility.
 
+### 3. Bulk Optimization for Existing Attachments (New in `v1.1.0`)
+- **Dry-Run preview first**: Scan the entire instance or a single space read-only to report exact eligible images, protected diagrams, and byte savings before touching storage.
+- **Zero broken links**: Preserves original attachment filenames and only updates the compressed payload and `MEDIA_TYPE` silently (`DefaultSaveContext.SUPPRESS_NOTIFICATIONS`).
+- **Automatic Draw.io / Excalidraw / Gliffy protection**: Skips companion preview PNGs (sibling `.drawio`, `.excalidraw`, `.gliffy`, extensionless diagram source) and scans PNG `tEXt`/`zTXt`/`iTXt` chunks for embedded diagram XML/JSON (`mxfile`, `mxGraphModel`, `excalidraw`, `plantuml`).
+- **Backup, read-back verification & old-version pruning**: Optionally writes originals + SHA-256 `manifest.jsonl` to `<localHome>/image-optimizer/backups/<runId>/`, verifies dimensions/size after saving, and only then prunes replaced previous versions to reclaim real disk space.
+- **Admin UI + REST v2**: Monitor live progress or cancel safely at `/plugins/servlet/img-opt/admin` or `/rest/img-opt/1.0/bulk/*` (`@SystemAdminOnly`).
+
 ---
 
 ## Architecture & Security
@@ -155,7 +162,7 @@ mvn clean test package
 
 The P2 plugin artifact will be generated at:
 ```text
-target/confluence-image-optimizer-1.0.0.jar
+target/confluence-image-optimizer-1.1.0.jar
 ```
 
 ---

@@ -17,14 +17,17 @@ public class UploadCompressionService {
     private static final int MIN_COMPRESSIBLE_BYTES = 16 * 1024; // skip tiny icons < 16 KB
 
     private final ImageHeaderInspector inspector;
+    private final DiagramAttachmentDetector diagramDetector;
     private final VipsImageProcessor vipsProcessor;
     private final OptimizerSettingsService settingsService;
 
     public UploadCompressionService(
             ImageHeaderInspector inspector,
+            DiagramAttachmentDetector diagramDetector,
             VipsImageProcessor vipsProcessor,
             OptimizerSettingsService settingsService) {
         this.inspector = inspector;
+        this.diagramDetector = diagramDetector;
         this.vipsProcessor = vipsProcessor;
         this.settingsService = settingsService;
     }
@@ -81,6 +84,13 @@ public class UploadCompressionService {
                 settings.getMaxInputBytes())) {
             log.debug("Skipping upload compression for {}: format={}, animated={}, reason={}",
                     originalFileName, header.getFormat(), header.isAnimated(), header.getRejectReason());
+            return CompressionOutcome.unchanged(originalBytes, originalFileName, originalContentType);
+        }
+
+        if (diagramDetector != null
+                && (diagramDetector.isProtectedDiagramByName(originalFileName, originalContentType, null)
+                    || (header.getFormat() == ImageFormat.PNG && diagramDetector.hasEmbeddedDiagramMetadata(originalBytes)))) {
+            log.debug("Skipping upload compression for protected diagram image {}", originalFileName);
             return CompressionOutcome.unchanged(originalBytes, originalFileName, originalContentType);
         }
 

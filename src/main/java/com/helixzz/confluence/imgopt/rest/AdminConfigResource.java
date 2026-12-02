@@ -2,6 +2,9 @@ package com.helixzz.confluence.imgopt.rest;
 
 import com.atlassian.plugins.rest.api.security.annotation.LicensedOnly;
 import com.atlassian.plugins.rest.api.security.annotation.SystemAdminOnly;
+import com.helixzz.confluence.imgopt.bulk.BulkOptimizationRequest;
+import com.helixzz.confluence.imgopt.bulk.BulkOptimizationService;
+import com.helixzz.confluence.imgopt.bulk.BulkOptimizationStatus;
 import com.helixzz.confluence.imgopt.config.OptimizerSettings;
 import com.helixzz.confluence.imgopt.config.OptimizerSettingsService;
 import com.helixzz.confluence.imgopt.core.PreviewCacheService;
@@ -20,7 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * REST v2 endpoints for Image Optimizer configuration and lightweight client capability checks.
+ * REST v2 endpoints for Image Optimizer configuration, bulk optimization, and client capability checks.
  * Base path: /rest/img-opt/1.0
  */
 @Path("/")
@@ -30,15 +33,18 @@ public class AdminConfigResource {
     private final OptimizerSettingsService settingsService;
     private final VipsImageProcessor vipsProcessor;
     private final PreviewCacheService cacheService;
+    private final BulkOptimizationService bulkService;
 
     @Inject
     public AdminConfigResource(
             OptimizerSettingsService settingsService,
             VipsImageProcessor vipsProcessor,
-            PreviewCacheService cacheService) {
+            PreviewCacheService cacheService,
+            BulkOptimizationService bulkService) {
         this.settingsService = settingsService;
         this.vipsProcessor = vipsProcessor;
         this.cacheService = cacheService;
+        this.bulkService = bulkService;
     }
 
     /**
@@ -108,6 +114,65 @@ public class AdminConfigResource {
         res.put("remainingFiles", stats.fileCount);
         res.put("remainingBytes", stats.totalBytes);
         return Response.ok(res).build();
+    }
+
+    @GET
+    @Path("/bulk/status")
+    @SystemAdminOnly
+    public Response getBulkStatus() {
+        return Response.ok(bulkService.getStatusSnapshot().toMap()).build();
+    }
+
+    @POST
+    @Path("/bulk/start")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @SystemAdminOnly
+    public Response startBulkOptimization(Map<String, Object> payload) {
+        Map<String, Object> body = payload == null ? Map.of() : payload;
+        boolean dryRun = boolVal(body, "dryRun", true);
+        String spaceKey = strVal(body, "spaceKey", null);
+        long minKb = longVal(body, "minFileSizeKb", 256L);
+        boolean backupOriginals = boolVal(body, "backupOriginals", true);
+        boolean pruneOld = boolVal(body, "pruneReplacedVersion", true);
+
+        BulkOptimizationRequest req = new BulkOptimizationRequest(
+                dryRun,
+                spaceKey,
+                Math.max(16L, minKb) * 1024L,
+                backupOriginals,
+                pruneOld);
+        try {
+            BulkOptimizationStatus st = bulkService.start(req);
+            return Response.accepted(st.toMap()).build();
+        } catch (IllegalStateException busy) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("error", busy.getMessage(), "status", bulkService.getStatusSnapshot().toMap()))
+                    .build();
+        }
+    }
+
+    @POST
+    @Path("/bulk/cancel")
+    @SystemAdminOnly
+    public Response cancelBulkOptimization() {
+        return Response.ok(bulkService.cancel().toMap()).build();
+    }
+
+    @POST
+    @Path("/bulk/prune-orphaned")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @SystemAdminOnly
+    public Response pruneOrphanedOptimizedVersions(Map<String, Object> payload) {
+        Map<String, Object> body = payload == null ? Map.of() : payload;
+        boolean backupOriginals = boolVal(body, "backupOriginals", true);
+        try {
+            BulkOptimizationStatus st = bulkService.startPruneReplacedVersions(backupOriginals);
+            return Response.accepted(st.toMap()).build();
+        } catch (IllegalStateException busy) {
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("error", busy.getMessage(), "status", bulkService.getStatusSnapshot().toMap()))
+                    .build();
+        }
     }
 
     private Map<String, Object> buildAdminPayload(OptimizerSettings s) {

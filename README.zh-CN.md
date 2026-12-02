@@ -65,6 +65,13 @@
   - 页面内每张图悬浮右上角提供单图「加载原图」角标，页面顶部提供一键「本页全部加载原图」。
 - **中英双语 & 暗色主题自适应**：根据用户/浏览器语言自动切换简体中文与英文界面，适配 Confluence 9.x 浅色与暗色主题。
 
+### 3. 存量历史大图批量优化（`v1.1.0` 新增）
+- **先 Dry-Run 模拟扫描**：支持全站或指定单个空间 100% 只读预估，先看精确可优化张数、保护图表数与预计节省空间再决定写入。
+- **保持原文件名，零页面断链**：仅静默更新压缩后的二进制内容与 `MEDIA_TYPE`（`DefaultSaveContext.SUPPRESS_NOTIFICATIONS`），不改动页面正文与历史版本。
+- **Draw.io / Excalidraw / Gliffy 双重自动保护**：同时检测同页伴生文件与 PNG `tEXt`/`zTXt`/`iTXt` 数据块中的内嵌源码关键字（`mxfile`、`mxGraphModel`、`excalidraw`、`plantuml`），绝不误伤可编辑图表。
+- **离线备份 + 写后校验 + 旧版本清理**：修改前自动把原图与 SHA-256 `manifest.jsonl` 备份至 `<localHome>/image-optimizer/backups/<runId>/`，保存后读回校验字节与像素尺寸一致，再静默清理被替换的旧版本以释放真实磁盘空间。
+- **实时进度条与随时取消**：可在管理页面 `/plugins/servlet/img-opt/admin` 或 REST v2 接口 `/rest/img-opt/1.0/bulk/*` 一键启停与追踪进度。
+
 ---
 
 ## 架构与安全设计
@@ -125,7 +132,7 @@ cd confluence-image-optimizer
 mvn clean test package
 ```
 
-编译产物位于 `target/confluence-image-optimizer-1.0.0.jar`。
+编译产物位于 `target/confluence-image-optimizer-1.1.0.jar`。
 
 ---
 

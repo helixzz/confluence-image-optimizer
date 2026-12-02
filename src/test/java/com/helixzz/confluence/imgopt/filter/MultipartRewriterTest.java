@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class MultipartRewriterTest {
 
     private static UploadCompressionService stubCompressingService() {
-        return new UploadCompressionService(null, null, null) {
+        return new UploadCompressionService(null, null, null, null) {
             @Override
             public CompressionOutcome maybeCompress(byte[] originalBytes, String originalFileName, String originalContentType) {
                 byte[] shrunk = "COMPRESSED_JPEG_BYTES".getBytes(StandardCharsets.ISO_8859_1);

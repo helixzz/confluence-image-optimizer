@@ -165,7 +165,40 @@ public class AdminConfigServlet extends HttpServlet {
         out.write("<div class=\"imgopt-actions\">"
                 + "<button type=\"submit\" class=\"imgopt-btn imgopt-btn-primary\">" + (zh ? "保存配置" : "Save Settings") + "</button>"
                 + "<span id=\"imgopt-msg\"></span></div>");
-        out.write("</form></div>");
+        out.write("</form>");
+
+        // Bulk Optimization Panel (v1.1.0)
+        out.write("<div class=\"imgopt-card\" style=\"margin-top:22px;\"><h2>"
+                + (zh ? "存量图片批量优化（v1.1 · 自动保护 Draw.io / Excalidraw）" : "Bulk Optimization for Existing Images (v1.1 · Draw.io / Excalidraw Safe)") + "</h2>");
+        out.write("<p style=\"font-size:12.5px;color:#5e6c84;margin:0 0 12px;\">"
+                + (zh ? "保持原像素尺寸与原文件名（零页面断链），仅更新压缩后字节与 MIME 类型。建议先执行 Dry-Run 模拟扫描预览收益。"
+                      : "Preserves original dimensions and filenames (zero broken page links) while updating compressed bytes & media type. Run a Dry-Run scan first to preview exact savings.")
+                + "</p>");
+        out.write("<div class=\"imgopt-row\"><label for=\"b_space\">" + (zh ? "目标空间 Key（留空=全站）" : "Target Space Key (blank = all spaces)")
+                + "<span class=\"desc\">" + (zh ? "可先填单个测试空间验证效果" : "Optionally test on a single space first") + "</span></label>"
+                + "<input id=\"b_space\" type=\"text\" placeholder=\"" + (zh ? "全部空间" : "ALL SPACES") + "\" style=\"width:190px;padding:6px 8px;border:1px solid #c1c7d0;border-radius:4px;\"></div>");
+        out.write("<div class=\"imgopt-row\"><label for=\"b_minkb\">" + (zh ? "最小文件大小门槛 (KB)" : "Minimum File Size Threshold (KB)")
+                + "<span class=\"desc\">" + (zh ? "低于此体积的小图跳过（推荐 256 或 512 KB）" : "Skip images smaller than this threshold (recommended: 256 or 512 KB)") + "</span></label>"
+                + "<input id=\"b_minkb\" type=\"number\" value=\"256\" min=\"16\" max=\"51200\"></div>");
+        out.write(checkboxRow("b_backup",
+                zh ? "修改前离线备份原图" : "Back up originals before modifying",
+                zh ? "保存至 localHome/image-optimizer/backups/<runId>/ 并生成 manifest.jsonl" : "Saves originals + SHA-256 manifest.jsonl under localHome/image-optimizer/backups/<runId>/",
+                true));
+        out.write(checkboxRow("b_prune",
+                zh ? "校验通过后清理被替换的旧版本" : "Prune replaced previous version after verification",
+                zh ? "仅在新版本读回校验尺寸一致后才静默删除旧版本，真正释放磁盘空间" : "Silently removes the replaced version only after read-back verification passes",
+                true));
+        out.write("<div class=\"imgopt-actions\">"
+                + "<button type=\"button\" class=\"imgopt-btn\" style=\"background:#0065ff;color:#fff;\" id=\"imgopt-bulk-dryrun\">" + (zh ? "Dry-Run 模拟扫描" : "Run Dry-Run Scan") + "</button>"
+                + "<button type=\"button\" class=\"imgopt-btn\" style=\"background:#00875a;color:#fff;\" id=\"imgopt-bulk-exec\">" + (zh ? "开始正式批量优化" : "Start Live Optimization") + "</button>"
+                + "<button type=\"button\" class=\"imgopt-btn imgopt-btn-danger\" id=\"imgopt-bulk-cancel\" style=\"display:none;\">" + (zh ? "停止任务" : "Cancel Job") + "</button>"
+                + "</div>");
+        out.write("<div id=\"imgopt-bulk-box\" style=\"margin-top:14px;padding:12px;border-radius:6px;background:#f4f5f7;font-size:12.5px;display:none;\">"
+                + "<div id=\"imgopt-bulk-summary\" style=\"font-weight:600;margin-bottom:6px;\"></div>"
+                + "<div style=\"height:8px;background:#dfe1e6;border-radius:4px;overflow:hidden;margin-bottom:8px;\">"
+                + "<div id=\"imgopt-bulk-bar\" style=\"height:100%;width:0%;background:#00875a;transition:width .25s;\"></div></div>"
+                + "<div id=\"imgopt-bulk-detail\" style=\"color:#42526e;line-height:1.6;\"></div>"
+                + "</div></div></div>");
 
         String msgSaving = zh ? "保存中..." : "Saving...";
         String msgSaved = zh ? "配置已保存！" : "Settings saved!";
@@ -173,6 +206,7 @@ public class AdminConfigServlet extends HttpServlet {
         String msgCleared = zh ? "已清理 " : "Cleared ";
         String msgClearedMid = zh ? " 个文件（当前剩余 " : " files (remaining ";
         String msgClearedEnd = zh ? " 个）" : ")";
+        String confirmLive = zh ? "确认对存量图片执行正式压缩优化？（建议已先运行 Dry-Run 并保持勾选离线备份）" : "Start live bulk optimization on existing attachments? (Dry-Run & offline backup recommended)";
 
         out.write("<script>(function(){"
                 + "var base=" + jsString(ctx + "/rest/img-opt/1.0") + ";"
@@ -207,6 +241,42 @@ public class AdminConfigServlet extends HttpServlet {
                 + jsString(msgCleared) + "+d.deletedFiles+" + jsString(msgClearedMid) + "+d.remainingFiles+" + jsString(msgClearedEnd) + ";})"
                 + ".catch(function(err){alert(err.message);});"
                 + "});"
+                + "var pollTimer=null;"
+                + "function fmtMB(b){return (b/(1024*1024)).toFixed(2)+' MB';}"
+                + "function renderBulk(st){"
+                + "if(!st||st.state==='IDLE')return;"
+                + "var box=document.getElementById('imgopt-bulk-box');"
+                + "box.style.display='block';"
+                + "var pct=st.totalPagesDiscovered>0?Math.min(100,Math.round(st.pagesScanned*100/st.totalPagesDiscovered)):0;"
+                + "document.getElementById('imgopt-bulk-bar').style.width=pct+'%';"
+                + "document.getElementById('imgopt-bulk-summary').textContent='['+st.state+'] '+(st.dryRun?'DRY-RUN ':'LIVE ')+st.runId+' — '+st.lastMessage;"
+                + "document.getElementById('imgopt-bulk-detail').textContent="
+                + "'Pages: '+st.pagesScanned+'/'+st.totalPagesDiscovered"
+                + "+' | Inspected: '+st.attachmentsInspected+' | Candidates: '+st.candidatesEvaluated"
+                + "+' | Optimized: '+st.optimizedCount+' | Pruned old versions: '+st.prunedOldVersions"
+                + "+' | Saved: '+fmtMB(st.bytesSaved)+' ('+fmtMB(st.originalBytesOfOptimized)+' -> '+fmtMB(st.optimizedBytesOfOptimized)+')'"
+                + "+' | Protected Diagrams: '+st.skippedProtectedDiagram+' | Errors: '+st.errorCount"
+                + "+(st.backupDir?' | Backup: '+st.backupDir:'');"
+                + "document.getElementById('imgopt-bulk-cancel').style.display=(st.state==='RUNNING')?'inline-block':'none';"
+                + "if(st.state!=='RUNNING'&&pollTimer){clearInterval(pollTimer);pollTimer=null;}"
+                + "}"
+                + "function pollStatus(){fetch(base+'/bulk/status').then(function(r){return r.ok?r.json():null;}).then(renderBulk).catch(function(){});}"
+                + "function startBulk(isDryRun){"
+                + "if(!isDryRun&&!confirm(" + jsString(confirmLive) + "))return;"
+                + "var payload={dryRun:isDryRun,spaceKey:document.getElementById('b_space').value.trim(),"
+                + "minFileSizeKb:parseInt(document.getElementById('b_minkb').value,10)||256,"
+                + "backupOriginals:document.getElementById('f_b_backup').checked,"
+                + "pruneReplacedVersion:document.getElementById('f_b_prune').checked};"
+                + "fetch(base+'/bulk/start',{method:'POST',headers:{'Content-Type':'application/json','X-Atlassian-Token':'no-check'},body:JSON.stringify(payload)})"
+                + ".then(function(r){return r.json();}).then(function(d){renderBulk(d.status||d);if(!pollTimer)pollTimer=setInterval(pollStatus,1500);})"
+                + ".catch(function(err){alert(err.message);});"
+                + "}"
+                + "document.getElementById('imgopt-bulk-dryrun').addEventListener('click',function(){startBulk(true);});"
+                + "document.getElementById('imgopt-bulk-exec').addEventListener('click',function(){startBulk(false);});"
+                + "document.getElementById('imgopt-bulk-cancel').addEventListener('click',function(){"
+                + "fetch(base+'/bulk/cancel',{method:'POST',headers:{'X-Atlassian-Token':'no-check'}}).then(function(r){return r.json();}).then(renderBulk);"
+                + "});"
+                + "pollStatus();"
                 + "})();</script></body></html>");
     }
 
